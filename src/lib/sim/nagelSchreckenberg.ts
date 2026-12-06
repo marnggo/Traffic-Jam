@@ -1,5 +1,4 @@
 // Pure, deterministic Nagel–Schreckenberg ring road. No React, no DOM, no Math.random.
-// Plan: icm/stages/01_engine-plan/output/phase1-plan.md §2–3.
 
 export interface SimParams {
   L: number; // ring length in cells
