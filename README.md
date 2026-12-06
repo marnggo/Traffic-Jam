@@ -2,9 +2,13 @@
 
 ![Why traffic jams happen for no reason](docs/hero.png)
 
-A traffic jam simulation based on the Nagel–Schreckenberg cellular automaton.
+n interactive simulation exploring how phantom traffic jams emerge out of nowhere, built on the Nagel–Schreckenberg cellular automaton.
 
-Underneath runs a Nagel–Schreckenberg simulation on a seeded generator, so every replay lands exactly the same. Two canvases, the ring and a space-time diagram, hold 60fps. Next.js, TypeScript, Tailwind. Keyboard friendly, with a live jam readout for screen readers.
+The simulation runs on a seeded random generator so every run is deterministic and reproducible. 
+
+It renders both a live circular road and a space-time diagram across two synchronized 60fps canvases. 
+
+Built with Next.js, TypeScript, and Tailwind, the interface supports full keyboard navigation and includes live jam readouts for screen readers.
 
 ## License
 
