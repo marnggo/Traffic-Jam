@@ -4,7 +4,7 @@ import { HowItsBuilt } from "@/components/HowItsBuilt";
 import { SimStage } from "@/components/SimStage";
 
 const GITHUB_URL = "https://github.com/marnggo";
-const WEBSITE_URL = ""; // paste the portfolio URL here; while empty the button shows "coming soon"
+const WEBSITE_URL = "https://marn.works/"; // while empty the button shows "coming soon"
 
 const KEYS: [string, string][] = [
   ["Space", "play or pause"],
