@@ -1,26 +1,262 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Variation A "Mood Ring" (Figma: Variations page). Canvas colors live in src/lib/render/canvas.ts.
+   Teal is darker than the Figma #1F8A70 so sand body text clears 4.5:1.
+   No comments inside @theme blocks: Tailwind 4.3 then drops every token in the block. */
+@theme {
+  --color-pink: #f9d3e3;
+  --color-sun: #ffd20a;
+  --color-teal: #17705c;
+  --color-cobalt: #1b5fd9;
+  --color-tomato: #ff5a4e;
+  --color-sky: #a8dde0;
+  --color-plum: #2b1d3a;
+  --color-sand: #f1e6da;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-rethink), system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-rethink), sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-plum);
+  color: var(--color-plum);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-plum);
+  outline-offset: 3px;
+}
+/* tiles with a dark ground flip the focus ring to sand */
+.on-dark :focus-visible {
+  outline-color: var(--color-sand);
+}
+
+@layer components {
+  /* chunky toy buttons: they lift on hover and press down onto their shadow */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    padding: 0.75rem 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: 0 3px 0 color-mix(in srgb, var(--color-plum) 35%, transparent);
+    transition:
+      transform 140ms cubic-bezier(0.3, 1.6, 0.5, 1),
+      box-shadow 140ms ease-out,
+      background-color 140ms ease-out;
+  }
+  .pill:where(button:not(:disabled), a):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 color-mix(in srgb, var(--color-plum) 35%, transparent);
+  }
+  .pill:where(button:not(:disabled), a):active {
+    transform: translateY(2px) scale(0.97);
+    box-shadow: 0 0 0 transparent;
+    transition-duration: 60ms;
+  }
+  .pill:disabled {
+    opacity: 0.45;
+  }
+  .pill:disabled,
+  .pill[aria-disabled="true"] {
+    box-shadow: none;
+  }
+
+  /* a press anywhere drops a few mood-colored drivers; Alive.tsx builds it */
+  .burst {
+    position: fixed;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .burst > span {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    margin: -3.5px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--color-plum);
+    animation: burst 560ms cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+  }
+  @keyframes burst {
+    to {
+      transform: translate(var(--dx), var(--dy)) scale(0.2);
+      opacity: 0;
+    }
+  }
+
+  .press {
+    transition: transform 140ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .press:active {
+    transform: scale(0.92);
+  }
+
+  /* an untried switch: a sand ring pulses out and the switch gives a small shove every few seconds */
+  .nudge {
+    animation: nudge 3.2s ease-in-out 1.5s infinite;
+  }
+  .nudge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 0 0 0 var(--color-sand);
+    animation: nudge-ring 3.2s ease-out 1.5s infinite;
+    pointer-events: none;
+  }
+  @keyframes nudge {
+    0%,
+    70%,
+    100% {
+      transform: none;
+    }
+    76% {
+      transform: translateX(5px) rotate(-3deg);
+    }
+    84% {
+      transform: translateX(-3px) rotate(2deg);
+    }
+    92% {
+      transform: translateX(1px);
+    }
+  }
+  @keyframes nudge-ring {
+    0%,
+    68% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-sand) 90%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 16px transparent;
+    }
+  }
+
+  /* hero headline: each word arrives with a little overshoot, like a car settling after braking */
+  .word-in {
+    animation: word-in 700ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em) rotate(4deg);
+    }
+  }
+
+  /* a value that just changed */
+  .pop {
+    animation: pop 380ms cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.6);
+    }
+  }
+
+  /* faces lean toward the cursor; Alive.tsx sets --lx / --ly */
+  .look {
+    transform: translate(calc(var(--lx, 0) * 3px), calc(var(--ly, 0) * 3px)) rotate(calc(var(--lx, 0) * 10deg));
+    transition: transform 260ms cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .code-card {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pill,
+    .press,
+    .look {
+      transition: none;
+    }
+    .pill:where(button:not(:disabled), a):hover,
+    .pill:where(button:not(:disabled), a):active,
+    .press:active,
+    .look {
+      transform: none;
+    }
+    .word-in,
+    .pop,
+    .nudge,
+    .nudge::after {
+      animation: none;
+    }
+  }
+
+  /* chunky native range: --pct is the filled share, set inline */
+  .range {
+    --fill: var(--color-sun);
+    --rail: color-mix(in srgb, var(--color-sand) 28%, transparent);
+    --knob: var(--color-sand);
+    --ring: var(--color-plum);
+    appearance: none;
+    width: 100%;
+    height: 32px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .range:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--fill) var(--pct, 50%), var(--rail) var(--pct, 50%));
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    margin-top: -8px;
+    border-radius: 50%;
+    background: var(--knob);
+    border: 4px solid var(--ring);
+    transition: transform 160ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .range:not(:disabled):hover::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .range:not(:disabled):active::-webkit-slider-thumb {
+    transform: scale(1.3);
+  }
+  .range::-moz-range-track {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--rail);
+  }
+  .range::-moz-range-progress {
+    height: 12px;
+    border-radius: 999px;
+    background: var(--fill);
+  }
+  .range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--knob);
+    border: 4px solid var(--ring);
+  }
+  /* on light tiles the rail and fill flip to plum */
+  .range-plum {
+    --fill: var(--color-plum);
+    --rail: color-mix(in srgb, var(--color-plum) 18%, transparent);
+    --knob: var(--color-sand);
+  }
+
+  kbd {
+    display: inline-block;
+    min-width: 1.75rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 8px;
+    background: var(--color-sand);
+    color: var(--color-plum);
+    font-weight: 600;
+    font-size: 0.8125rem;
+    text-align: center;
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-plum) 25%, transparent);
+  }
 }

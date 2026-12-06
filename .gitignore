@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dotfiles and folders (.claude, .impeccable, .playwright-mcp, ...)
+.*
+!.gitignore
+!.gitattributes
+
+# misc
+*.log
+Thumbs.db
