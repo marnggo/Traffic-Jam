@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fredoka, Rethink_Sans } from "next/font/google";
+import { ScrollCue } from "@/components/ScrollCue";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <SmoothScroll />
         {children}
+        <ScrollCue />
       </body>
     </html>
   );

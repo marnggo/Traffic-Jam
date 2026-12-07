@@ -9,6 +9,8 @@ import { Face } from "./Face";
 import type { OnFrame } from "./SimStage";
 import { useUi } from "./useUi";
 
+const HINT_CAR = 0;
+
 interface Props {
   ctrl: SimulationController;
   onFrame: OnFrame;
@@ -33,6 +35,7 @@ export function RingCanvas({ ctrl, onFrame, reducedMotion }: Props) {
     let hover = -1;
     let pointer: { x: number; y: number } | null = null;
     let held = -1; // driver under a pressed button
+    let tried = false; // until the first hold, one driver wears the hover target and asks to be held (testers missed the mechanic)
     let tipText = "";
     let tipHalfW = 0;
     let lastTick = -1;
@@ -64,6 +67,7 @@ export function RingCanvas({ ctrl, onFrame, reducedMotion }: Props) {
       }
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
+      tried = true;
       ctrl.hold(id); // the ripple comes from the event log below, same as the B key and replays
       held = hover = id;
       canvas.style.cursor = "grabbing";
@@ -102,13 +106,19 @@ export function RingCanvas({ ctrl, onFrame, reducedMotion }: Props) {
       const worst = ctrl.jams.clusters[0];
       // B key and the explainer demo hold drivers too; show their ring as well
       const shownHeld = held >= 0 ? held : ctrl.firstHeld();
-      ring.draw(ctx, view.w, view.h, ctrl.prev, ctrl.cur, alpha, hover, now, reducedRef.current, worst ? worst.centerCell : null, shownHeld, pointer);
+      const target = hover >= 0 || tried ? hover : HINT_CAR;
+      ring.draw(ctx, view.w, view.h, ctrl.prev, ctrl.cur, alpha, target, now, reducedRef.current, worst ? worst.centerCell : null, shownHeld, pointer);
 
       // tooltip follows the hovered driver; DOM, so the text stays crisp
-      const car = hover >= 0 ? ctrl.getCar(hover) : null;
-      const pt = car && ring.carPoint(hover, view.w, view.h);
+      const car = target >= 0 ? ctrl.getCar(target) : null;
+      const pt = car && ring.carPoint(target, view.w, view.h);
       if (car && pt) {
-        const text = held === car.id ? `Holding car ${car.id}. Let go to release.` : `Car ${car.id}, ${Math.round(car.v * MPH_PER_CELL_TICK)} mph. Hold to stop.`;
+        const text =
+          held === car.id
+            ? `Holding car ${car.id}. Let go to release.`
+            : target !== hover
+              ? "Press and hold me to start a jam"
+              : `Car ${car.id}, ${Math.round(car.v * MPH_PER_CELL_TICK)} mph. Hold to stop.`;
         if (text !== tipText) {
           tip.textContent = tipText = text;
           tipHalfW = tip.offsetWidth / 2;
