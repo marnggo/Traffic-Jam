@@ -2,7 +2,7 @@
 
 ![Why traffic jams happen for no reason](docs/hero.png)
 
-n interactive simulation exploring how phantom traffic jams emerge out of nowhere, built on the Nagel–Schreckenberg cellular automaton.
+An interactive simulation exploring how phantom traffic jams emerge out of nowhere, built on the Nagel–Schreckenberg cellular automaton.
 
 The simulation runs on a seeded random generator so every run is deterministic and reproducible. 
 
